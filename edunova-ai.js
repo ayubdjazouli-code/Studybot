@@ -5,6 +5,7 @@
  const client=window.eduNovaSupabaseClient||(window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)), BUCKET='edunova-ai-photos';
  if(!form||!input||!chat||!status||!send)return;
  const KEY='edunova_ai_history_v1';
+ const jwtRole=token=>{try{const part=String(token||'').split('.')[1];if(!part)return '';const normalized=part.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length/4)*4,'='))).role||'';}catch{return ''}};
 
  const photoStyle=document.createElement('style');photoStyle.textContent='.edai-photo-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;min-width:0}.edai-photo-trigger{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 15px;margin:0!important;border:1px solid #3155c8;border-radius:12px;background:#eef2ff;color:#2444ad;font-weight:750;font-size:.92rem;cursor:pointer;touch-action:manipulation;-webkit-appearance:none}.edai-photo-trigger:active{transform:scale(.98)}.edai-photo-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.edai-photo-quota{font-size:.78rem;color:var(--muted,#667085);flex:1 1 100%}.edai-photo-list{font-size:.82rem;color:var(--muted,#667085);margin:4px 0 9px;flex:1 1 100%}.edai-photo-preview{display:flex;gap:8px;flex-wrap:wrap;width:100%}.edai-photo-preview img{width:62px;height:62px;object-fit:cover;border-radius:9px;border:1px solid #dce3ef}.dark-mode .edai-photo-trigger{background:#263b63;color:#dce6ff;border-color:#5876bd}';document.head.appendChild(photoStyle);
  const photoRow=document.createElement('div');photoRow.className='edai-photo-row';photoRow.innerHTML='<label class="edai-photo-trigger" for="edai-photos">📷 Ajouter une photo</label><input class="edai-photo-input" id="edai-photos" type="file" accept="image/*" multiple aria-label="Choisir une ou plusieurs photos"><label class="edai-photo-trigger" for="edai-files">📎 Ajouter un fichier</label><input class="edai-photo-input" id="edai-files" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.txt,.md,.json,.html,.xml,.rtf,.odt" aria-label="Choisir un document"><span id="edai-photo-quota" class="edai-photo-quota">Connecte-toi pour voir ton quota photo.</span><div id="edai-photo-list" class="edai-photo-list"></div><div id="edai-photo-preview" class="edai-photo-preview"></div><div id="edai-file-list" class="edai-photo-list"></div>';
@@ -107,22 +108,27 @@
   if(!client){restoreSelectedPhotos();status.textContent='Le service de compte est indisponible.';return}
   let {data:{session},error:sessionError}=await client.auth.getSession();
   if(sessionError)console.warn('Lecture de session EduNova impossible:',sessionError.message);
-  if(session?.access_token){
-   const {data:verified,error:verifyError}=await client.auth.getUser(session.access_token);
-   if(verifyError||!verified?.user){
-    const refreshed=await client.auth.refreshSession();
-    session=refreshed.data?.session||null;
-    if(refreshed.error||!session?.access_token){
-     restoreSelectedPhotos();status.textContent='Ta session EduNova a expiré. Déconnecte-toi puis reconnecte-toi.';return;
-    }
-    const check=await client.auth.getUser(session.access_token);
-    if(check.error||!check.data?.user){
-     restoreSelectedPhotos();status.textContent='Impossible de valider ta connexion. Déconnecte-toi puis reconnecte-toi.';return;
-    }
-    session.user=check.data.user;
-   }else session.user=verified.user;
+  if(session&&jwtRole(session.access_token)!=='authenticated'){
+   const refreshed=await client.auth.refreshSession();
+   session=refreshed.data?.session||null;
+   if(refreshed.error||!session?.access_token||jwtRole(session.access_token)!=='authenticated'){
+    restoreSelectedPhotos();status.textContent='Ta connexion EduNova doit être renouvelée. Déconnecte-toi puis reconnecte-toi à ton compte.';return;
+   }
   }
-  if(!session?.access_token||!session.user){restoreSelectedPhotos();status.textContent='Connecte-toi pour utiliser EduNova AI.';return}
+  if(!session?.access_token||jwtRole(session.access_token)!=='authenticated'){
+   restoreSelectedPhotos();status.textContent='Connecte-toi à ton compte EduNova pour utiliser l’assistant.';return;
+  }
+  const {data:verified,error:verifyError}=await client.auth.getUser(session.access_token);
+  if(verifyError||!verified?.user){
+   const refreshed=await client.auth.refreshSession();
+   session=refreshed.data?.session||null;
+   if(refreshed.error||!session?.access_token||jwtRole(session.access_token)!=='authenticated'){
+    restoreSelectedPhotos();status.textContent='Ta session EduNova est invalide. Déconnecte-toi puis reconnecte-toi.';return;
+   }
+   const check=await client.auth.getUser(session.access_token);
+   if(check.error||!check.data?.user){restoreSelectedPhotos();status.textContent='Impossible de valider ta connexion. Reconnecte-toi à EduNova.';return;}
+   session.user=check.data.user;
+  }else session.user=verified.user;
   currentUser=session.user;await refreshPhotoQuota();
   if(files.length>5){restoreSelectedPhotos();status.textContent='5 photos maximum par message.';return}
   if(files.length&&!currentPaid&&photoUsed+files.length>6){restoreSelectedPhotos();status.textContent='Tu as atteint les 6 photos gratuites de ce mois. Les offres Essentiel et Premium+ permettent les envois sans quota de nombre.';return}
