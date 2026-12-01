@@ -1342,7 +1342,7 @@ drawStats();
 })();
 </script>
 
-<script src="edunova-ai.js" defer></script>
+<script src="edunova-ai.js?v=20261201-2" defer></script>
 
 <script>
 (() => {
@@ -1350,7 +1350,7 @@ drawStats();
   if (!buttons.length || !window.supabase) return;
   const supabaseUrl = "https://aocrfbhgxdrznwqudggi.supabase.co";
   const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvY3JmYmhneGRyem53cXVkZ2dpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNzUyNTIsImV4cCI6MjEwOTg1MTI1Mn0.ypPsti6Gg2wmfbQccVN-vs5KewbuV1hrn7vke73zjjg";
-  const client = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+  const client = window.eduNovaSupabaseClient || (window.eduNovaSupabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKey));
   buttons.forEach((button) => {
     button.addEventListener("click", async () => {
       const original = button.textContent;
