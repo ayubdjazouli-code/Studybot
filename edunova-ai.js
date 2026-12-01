@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id);
  const form=$('edai-form'), input=$('assistantQuestion'), chat=$('edai-chat'), status=$('edai-status'), send=$('askAssistant');
  const SUPABASE_URL='https://aocrfbhgxdrznwqudggi.supabase.co', SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvY3JmYmhneGRyem53cXVkZ2dpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNzUyNTIsImV4cCI6MjEwOTg1MTI1Mn0.ypPsti6Gg2wmfbQccVN-vs5KewbuV1hrn7vke73zjjg';
- const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY), BUCKET='edunova-ai-photos';
+ const client=window.eduNovaSupabaseClient||(window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)), BUCKET='edunova-ai-photos';
  if(!form||!input||!chat||!status||!send)return;
  const KEY='edunova_ai_history_v1';
 
