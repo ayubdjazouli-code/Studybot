@@ -105,8 +105,24 @@
   const files=photoFiles.slice(),documentFile=selectedFile;photoFiles=[];selectedFile=null;photoInput.value='';fileInput.value='';fileList.textContent='';renderPhotoSelection();
   const restoreSelectedPhotos=()=>{if(files.length){photoFiles=files.slice();renderPhotoSelection();}if(documentFile){selectedFile=documentFile;fileList.textContent='📎 '+documentFile.name;}};
   if(!client){restoreSelectedPhotos();status.textContent='Le service de compte est indisponible.';return}
-  const {data:{session}}=await client.auth.getSession();
-  if(!session?.access_token){restoreSelectedPhotos();status.textContent='Connecte-toi pour utiliser EduNova AI.';return}
+  let {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError)console.warn('Lecture de session EduNova impossible:',sessionError.message);
+  if(session?.access_token){
+   const {data:verified,error:verifyError}=await client.auth.getUser(session.access_token);
+   if(verifyError||!verified?.user){
+    const refreshed=await client.auth.refreshSession();
+    session=refreshed.data?.session||null;
+    if(refreshed.error||!session?.access_token){
+     restoreSelectedPhotos();status.textContent='Ta session EduNova a expiré. Déconnecte-toi puis reconnecte-toi.';return;
+    }
+    const check=await client.auth.getUser(session.access_token);
+    if(check.error||!check.data?.user){
+     restoreSelectedPhotos();status.textContent='Impossible de valider ta connexion. Déconnecte-toi puis reconnecte-toi.';return;
+    }
+    session.user=check.data.user;
+   }else session.user=verified.user;
+  }
+  if(!session?.access_token||!session.user){restoreSelectedPhotos();status.textContent='Connecte-toi pour utiliser EduNova AI.';return}
   currentUser=session.user;await refreshPhotoQuota();
   if(files.length>5){restoreSelectedPhotos();status.textContent='5 photos maximum par message.';return}
   if(files.length&&!currentPaid&&photoUsed+files.length>6){restoreSelectedPhotos();status.textContent='Tu as atteint les 6 photos gratuites de ce mois. Les offres Essentiel et Premium+ permettent les envois sans quota de nombre.';return}
