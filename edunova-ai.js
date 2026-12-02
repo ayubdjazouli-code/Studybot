@@ -16,15 +16,21 @@
  fileInput.addEventListener('change',()=>{selectedFile=fileInput.files?.[0]||null;if(selectedFile&&selectedFile.size>3*1024*1024){selectedFile=null;fileInput.value='';fileList.textContent='Fichier trop volumineux : 3 Mo maximum.';status.textContent='Choisis un fichier de 3 Mo maximum.';return}if(selectedFile){const ext=selectedFile.name.split('.').pop().toLowerCase();if(!allowedFileTypes[ext]){selectedFile=null;fileInput.value='';fileList.textContent='Format non pris en charge.';return}fileList.textContent='📎 '+selectedFile.name+' · '+(selectedFile.size/1024/1024).toFixed(2)+' Mo';}else fileList.textContent='';});
  async function refreshPhotoQuota(){
   if(!client){photoQuota.textContent='Service de compte indisponible.';return}
-  const {data:{session}}=await client.auth.getSession();currentUser=session?.user||null;
-  if(!currentUser){photoQuota.textContent='Connecte-toi pour joindre des photos.';return}
-  const {data:sub}=await client.from('subscriptions').select('price_id,status,current_period_end').eq('user_id',currentUser.id).maybeSingle();
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError){photoQuota.textContent='Impossible de vérifier ta connexion. Réessaie.';return}
+  currentUser=session?.user||null;
+  if(!currentUser){currentPaid=false;photoUsed=0;photoQuota.textContent='Connecte-toi pour joindre des photos.';return}
+  const {data:sub,error:subError}=await client.from('subscriptions').select('price_id,status,current_period_end').eq('user_id',currentUser.id).maybeSingle();
+  if(subError){photoQuota.textContent='Impossible de vérifier ton abonnement. Réessaie dans un instant.';return}
   currentPaid=!!sub&&['active','trialing'].includes(sub.status)&&(!sub.current_period_end||new Date(sub.current_period_end)>new Date())&&['price_1Uan3IPNbeiIpf4L7eHT5KQD','price_1Uan8bPNbeiIpf4LYXs4Gp5F'].includes(sub.price_id);
-  const {data:objects,error}=await client.storage.from(BUCKET).list(currentUser.id,{limit:1000,sortBy:{column:'created_at',order:'desc'}});
-  if(error){photoQuota.textContent='Quota photo indisponible. Réessaie après connexion.';return}
-  const month=new Date();month.setDate(1);month.setHours(0,0,0,0);
-  photoUsed=(objects||[]).filter(x=>x.created_at&&new Date(x.created_at)>=month).length;
-  photoQuota.textContent=currentPaid?'Photos IA : sans quota de nombre · 5 maximum par message.':'Photos gratuites : '+Math.max(0,6-photoUsed)+' / 6 restantes ce mois-ci.';
+  const monthStart=new Date();monthStart.setUTCDate(1);
+  const monthKey=monthStart.toISOString().slice(0,10);
+  const {data:usage,error:usageError}=await client.from('edunova_ai_usage').select('photos,month_start').eq('user_id',currentUser.id).eq('month_start',monthKey).maybeSingle();
+  if(usageError){photoQuota.textContent='Quota photo temporairement indisponible. Tu peux réessayer dans un instant.';return}
+  photoUsed=Number(usage?.photos||0);
+  photoQuota.textContent=currentPaid
+   ? 'Photos IA : '+photoUsed+' utilisées ce mois-ci · 5 maximum par message.'
+   : 'Photos gratuites : '+Math.max(0,6-photoUsed)+' / 6 restantes ce mois-ci.';
  }
  function renderPhotoSelection(){
   photoPreview.innerHTML='';photoList.textContent=photoFiles.length?photoFiles.length+' photo(s) sélectionnée(s) · 5 maximum par message.':'';
