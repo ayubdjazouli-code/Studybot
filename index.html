@@ -29,7 +29,7 @@
   "operatingSystem": "Any",
   "inLanguage": "fr-FR",
   "isAccessibleForFree": true,
-  "description": "Application de révision en français avec fiches, exercices corrigés, quiz, examens blancs, cartes mémoire, calculatrice scientifique et assistant pédagogique."
+  "description": "Application de révision en français avec fiches, exercices corrigés, quiz, examens blancs, cartes mémoire, calculatrice scientifique et EduNova IA."
 }
 </script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg"><title>EduNova – Fiches, exercices et quiz</title>
 <style>
@@ -422,7 +422,7 @@ button,input,textarea,select{max-width:100%}
  <button class="ghost" id="auth-signout" type="button" hidden>Se déconnecter</button>
  <p class="small">N’indique pas ton adresse personnelle ni le nom précis de ton établissement. Ne partage jamais ton mot de passe. Les informations de profil sont enregistrées via le service de compte EduNova.</p>
 </section>
-<div class="tabs" role="group" aria-label="Sections EduNova"><button class="tab active" data-tab="home">Accueil</button><button class="tab" data-tab="notes">Mes cours</button><button class="tab" data-tab="assistant">🤖 Assistant pédagogique</button><button class="tab" data-tab="calculator-panel">🧮 Calculatrice</button><button class="tab" data-tab="languages">Langues</button><button class="tab" data-tab="cards">Cartes mémoire</button><button class="tab" data-tab="quiz">Quiz</button><button class="tab" data-tab="library">Fiches & exercices</button><button class="tab" data-tab="plus">EduNova Plus</button><button class="tab" data-tab="premium-zone">✦ Espace Premium+</button><button class="tab" data-tab="alllevels">Tous les niveaux</button><button class="tab" data-tab="tools">Outils</button><button class="tab" data-tab="support">Aide & contact</button></div>
+<div class="tabs" role="group" aria-label="Sections EduNova"><button class="tab active" data-tab="home">Accueil</button><button class="tab" data-tab="notes">Mes cours</button><button class="tab" data-tab="assistant">🤖 EduNova IA</button><button class="tab" data-tab="calculator-panel">🧮 Calculatrice</button><button class="tab" data-tab="languages">Langues</button><button class="tab" data-tab="cards">Cartes mémoire</button><button class="tab" data-tab="quiz">Quiz</button><button class="tab" data-tab="library">Fiches & exercices</button><button class="tab" data-tab="plus">EduNova Plus</button><button class="tab" data-tab="premium-zone">✦ Espace Premium+</button><button class="tab" data-tab="alllevels">Tous les niveaux</button><button class="tab" data-tab="tools">Outils</button><button class="tab" data-tab="support">Aide & contact</button></div>
 <section id="home" class="panel active">
 <div class="home-hero home-hero-simple"><div class="home-kicker">✦ TON ESPACE DE RÉVISION</div><h2 id="homeGreeting">Que veux-tu faire ? 👋</h2><p id="homeGreetingSub">Ton espace de révision est prêt : retrouve tes cours, tes quiz et tes outils au même endroit.</p><div class="home-hero-actions"><button class="home-white" onclick="openLevel('6e','Toutes')">Commencer à réviser →</button><button class="home-outline" onclick="tab('plus')">Découvrir Premium+ ✦</button></div><div class="home-orbit">✦</div></div>
 <section class="card" aria-labelledby="study-routine-title" style="margin-top:18px">
@@ -443,7 +443,7 @@ button,input,textarea,select{max-width:100%}
 <button class="home-shortcut shortcut-quiz" onclick="openLevel('6e','Toutes');setTimeout(launchLevelQuiz,80)"><span>🎯</span><b>Quiz</b><small>Tester mes connaissances</small><i>Commencer un quiz →</i></button>
 <button class="home-shortcut shortcut-cards" onclick="tab('cards')"><span>🧠</span><b>Cartes mémoire</b><small>Mémoriser mes cours</small><i>Ouvrir mes cartes →</i></button>
 <button class="home-shortcut shortcut-plus" onclick="tab('notes')"><span>➕</span><b>Ajouter un cours</b><small>Créer mes fiches personnelles</small><i>Ajouter un cours →</i></button>
-<button class="home-shortcut shortcut-tools" onclick="tab('assistant')"><span>🤖</span><b>Assistant pédagogique</b><small>Poser une question sur un cours</small><i>Demander de l'aide →</i></button>
+<button class="home-shortcut shortcut-tools" onclick="tab('assistant')"><span>🤖</span><b>EduNova IA</b><small>Poser une question sur un cours</small><i>Demander de l'aide →</i></button>
 <button class="home-shortcut shortcut-quiz" onclick="tab('calculator-panel');setTimeout(()=>document.getElementById('calcDisplay').focus(),80)"><span>🧮</span><b>Calculatrice</b><small>Effectuer mes calculs</small><i>Ouvrir la calculatrice →</i></button>
 <button class="home-shortcut shortcut-tools" onclick="tab('languages')"><span>🌍</span><b>Langues</b><small>Apprendre anglais et espagnol</small><i>Apprendre →</i></button>
 </div>
