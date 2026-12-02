@@ -155,10 +155,10 @@
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||'Le service IA est momentanément indisponible (HTTP '+response.status+').');
    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('La réponse reçue est vide. Réessaie.');
-   pending.textContent=data.reply;addCopyAction(pending,data.reply);history.push({role:'assistant',content:data.reply});history=history.slice(-12);persist();status.textContent='Réponse générée par EduNova AI · modèle actif : '+(data.model||'OpenAI')+'.';if(files.length)await refreshPhotoQuota();
+   pending.textContent=data.reply;addCopyAction(pending,data.reply);history.push({role:'assistant',content:data.reply});history=history.slice(-12);persist();status.textContent='Réponse générée par EduNova AI · moteur : '+(data.model||'Gemini')+'.';if(files.length)await refreshPhotoQuota();
    if(typeof awardXP==='function')awardXP(2);
   }catch(err){
-   pending.classList.add('edai-error');pending.textContent=(err.name==='TimeoutError'?'La demande a pris trop de temps. Réessaie.':err.message||'Impossible de joindre EduNova AI.')+'\n\nVérifie que la clé API OpenAI est bien enregistrée dans les secrets Supabase.';
+   pending.classList.add('edai-error');pending.textContent=(err.name==='TimeoutError'?'La demande a pris trop de temps. Réessaie.':err.message||'Impossible de joindre EduNova AI.')+'\n\nEduNova IA utilise maintenant le moteur gratuit Gemini. La clé gratuite Google AI Studio doit être configurée côté serveur.';
    const retry=document.createElement('button');retry.type='button';retry.className='ghost';retry.textContent='Réessayer';retry.addEventListener('click',()=>{input.value=question;photoFiles=files.slice();renderPhotoSelection();updateCounter();form.requestSubmit()});pending.appendChild(retry);
    history.pop();if(typeof uploadedPaths!=='undefined'&&uploadedPaths.length){await client.storage.from(BUCKET).remove(uploadedPaths).catch(()=>{});}status.textContent='Échec de la demande.';if(files.length)await refreshPhotoQuota();
   }finally{setBusy(false);input.focus();chat.scrollTop=chat.scrollHeight}
